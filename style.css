@@ -1,0 +1,600 @@
+/* ==========================================================================
+   1. RESET & BASE LAYOUT
+   ========================================================================== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #090d16;
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    touch-action: none;
+}
+
+:is(button, select, .toggle-box):focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+}
+
+@keyframes impactShakeAnim {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(-8px, 6px) rotate(-1deg); }
+    50% { transform: translate(8px, -6px) rotate(1deg); }
+    75% { transform: translate(-6px, -5px) rotate(-0.8deg); }
+    100% { transform: translate(6px, 5px) rotate(0.8deg); }
+}
+
+body.impact-shake #menu-overlay,
+body.impact-shake #jumpscare-overlay,
+body.impact-shake #hud {
+    animation: impactShakeAnim 0.12s infinite;
+}
+
+/* ==========================================================================
+   2. HUD & STATUS NOTIFICATIONS
+   ========================================================================== */
+#hud {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 20;
+    pointer-events: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+body.is-touch-device.touch-active #hud {
+    padding-right: 196px;
+}
+
+.hud-card {
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    backdrop-filter: blur(6px);
+}
+
+#level-bang-hud {
+    display: none;
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.55);
+    background: rgba(69, 10, 10, 0.85);
+    font-weight: 700;
+}
+
+#gamepad-badge {
+    display: none;
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.45);
+    font-weight: 600;
+}
+
+#state-display {
+    width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12px;
+    color: #38bdf8;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 8px;
+    padding: 6px 10px;
+}
+
+#exit-status-toast {
+    display: none;
+    position: fixed;
+    top: calc(max(12px, env(safe-area-inset-top)) + 84px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 35;
+    padding: 10px 18px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 2px solid #ff3333;
+    color: #ff6666;
+    font-weight: 700;
+    font-size: 14px;
+    text-align: center;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   3. MENU OVERLAY & CONTROLS GUIDE
+   ========================================================================== */
+#menu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    background: rgba(2, 6, 23, 0.82);
+    backdrop-filter: blur(8px);
+    overflow-y: auto;
+}
+
+#menu-overlay.blood-screen {
+    background: radial-gradient(circle at center, rgba(127, 29, 29, 0.72), rgba(15, 23, 42, 0.94));
+}
+
+.menu-box {
+    width: 100%;
+    max-width: 780px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.menu-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.menu-header h1 {
+    margin: 0;
+    font-size: 26px;
+    letter-spacing: 0.5px;
+    color: #38bdf8;
+}
+
+.menu-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+#pause-map-warning {
+    display: none;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fcd34d;
+    font-size: 13px;
+}
+
+#death-stats {
+    margin-bottom: 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #e2e8f0;
+}
+
+.settings-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+select,
+.toggle-box {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+}
+
+.toggle-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.toggle-box.checked {
+    background: rgba(220, 38, 38, 0.22);
+    border-color: #f87171;
+    color: #fecaca;
+}
+
+.map-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+button {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+    background: #334155;
+    border-color: #94a3b8;
+    transform: translateY(-1px);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#btn-resume {
+    background: #0284c7;
+    border-color: #38bdf8;
+}
+
+#btn-go-home {
+    background: rgba(30, 41, 59, 0.9);
+    border-color: #94a3b8;
+    color: #e2e8f0;
+}
+
+#btn-go-home:hover:not(:disabled) {
+    background: #334155;
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+
+#btn-backrooms {
+    border-color: #d97706;
+    color: #fde68a;
+}
+
+#btn-level-bang {
+    border-color: #ef4444;
+    color: #fca5a5;
+}
+
+.gp-menu-focus {
+    outline: 3px solid #38bdf8;
+    box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.35);
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.controls-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 8px;
+}
+
+.tab-btn.active {
+    background: #0284c7;
+    border-color: #38bdf8;
+}
+
+.controls-panel {
+    display: none;
+    background: rgba(2, 6, 23, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #cbd5e1;
+}
+
+.controls-panel.active {
+    display: block;
+}
+
+/* ==========================================================================
+   4. JUMPSCARE OVERLAY
+   ========================================================================== */
+#jumpscare-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: #050000;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+#jumpscare-overlay.active {
+    display: flex;
+}
+
+#bloody-face-canvas {
+    width: min(85vw, 460px);
+    height: min(85vw, 460px);
+    object-fit: contain;
+}
+
+/* ==========================================================================
+   5. EVADE-STYLE TOUCH CONTROLS
+   ========================================================================== */
+#touch-controls {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    pointer-events: none;
+}
+
+#touch-controls.active-touch {
+    display: block;
+}
+
+#touch-top-right {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+}
+
+#btn-touch-fullscreen,
+#btn-touch-pause {
+    pointer-events: auto;
+    padding: 9px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1.5px solid rgba(248, 250, 252, 0.35);
+    color: #f8fafc;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    backdrop-filter: blur(6px);
+}
+
+#btn-touch-fullscreen.is-fullscreen {
+    background: rgba(2, 132, 199, 0.85);
+    border-color: #7dd3fc;
+}
+
+#btn-touch-fullscreen:active,
+#btn-touch-pause:active {
+    transform: scale(0.94);
+    background: rgba(51, 65, 85, 0.9);
+}
+
+#touch-left-utility {
+    position: fixed;
+    left: max(20px, env(safe-area-inset-left));
+    bottom: calc(max(22px, env(safe-area-inset-bottom)) + 150px);
+    pointer-events: auto;
+    display: flex;
+    gap: 8px;
+}
+
+.evade-pill-btn {
+    padding: 7px 11px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: rgba(15, 23, 42, 0.66);
+    border: 1.5px solid rgba(248, 250, 252, 0.3);
+    color: #e2e8f0;
+    backdrop-filter: blur(6px);
+}
+
+.evade-pill-btn:active {
+    transform: scale(0.93);
+    background: rgba(56, 189, 248, 0.35);
+    border-color: #7dd3fc;
+}
+
+#joystick-zone {
+    position: fixed;
+    left: max(24px, env(safe-area-inset-left));
+    bottom: max(24px, env(safe-area-inset-bottom));
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, rgba(15, 23, 42, 0.25) 35%, rgba(15, 23, 42, 0.62) 100%);
+    border: 2px solid rgba(248, 250, 252, 0.32);
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+}
+
+#joystick-knob {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.85), rgba(148, 163, 184, 0.55));
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    transform: translate(0px, 0px);
+}
+
+#touch-cluster {
+    position: fixed;
+    right: max(20px, env(safe-area-inset-right));
+    bottom: max(22px, env(safe-area-inset-bottom));
+    pointer-events: auto;
+    display: grid;
+    grid-template-areas:
+        "view turn"
+        "slide jump";
+    grid-template-columns: 74px 86px;
+    grid-template-rows: 42px 86px;
+    gap: 10px;
+    align-items: end;
+    justify-items: end;
+}
+
+#btn-touch-view {
+    grid-area: view;
+}
+
+#btn-touch-turn {
+    grid-area: turn;
+}
+
+#btn-touch-slide {
+    grid-area: slide;
+}
+
+#btn-touch-jump {
+    grid-area: jump;
+}
+
+.evade-sub-btn {
+    width: 100%;
+    height: 38px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: rgba(15, 23, 42, 0.65);
+    border: 1.5px solid rgba(248, 250, 252, 0.28);
+    color: #e2e8f0;
+    backdrop-filter: blur(6px);
+}
+
+.evade-sub-btn:active {
+    transform: scale(0.93);
+    background: rgba(148, 163, 184, 0.4);
+}
+
+.evade-action-btn {
+    border-radius: 50%;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.evade-action-btn.slide-btn {
+    width: 72px;
+    height: 72px;
+    font-size: 11px;
+    background: rgba(234, 88, 12, 0.72);
+    border: 2px solid rgba(254, 215, 170, 0.75);
+}
+
+.evade-action-btn.slide-btn:active,
+.evade-action-btn.slide-btn.is-held {
+    transform: scale(0.92);
+    background: rgba(249, 115, 22, 0.92);
+}
+
+.evade-action-btn.jump-btn {
+    width: 86px;
+    height: 86px;
+    font-size: 12px;
+    background: rgba(14, 165, 233, 0.74);
+    border: 2px solid rgba(186, 230, 253, 0.82);
+}
+
+.evade-action-btn.jump-btn:active {
+    transform: scale(0.92);
+    background: rgba(56, 189, 248, 0.92);
+}
+
+/* ==========================================================================
+   6. REDUCED MOTION & COMPACT SCREENS
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    body.impact-shake #menu-overlay,
+    body.impact-shake #jumpscare-overlay,
+    body.impact-shake #hud {
+        animation: none;
+    }
+
+    button {
+        transition: none;
+    }
+}
+
+@media (max-width: 520px) {
+    body.is-touch-device.touch-active #hud {
+        padding-right: 176px;
+    }
+
+    .menu-box {
+        padding: 16px;
+    }
+
+    .menu-header h1 {
+        font-size: 22px;
+    }
+
+    #btn-touch-fullscreen,
+    #btn-touch-pause {
+        padding: 8px 10px;
+        font-size: 10px;
+    }
+
+    #touch-left-utility {
+        bottom: calc(max(18px, env(safe-area-inset-bottom)) + 132px);
+    }
+
+    #joystick-zone {
+        width: 116px;
+        height: 116px;
+    }
+
+    #joystick-knob {
+        width: 46px;
+        height: 46px;
+    }
+
+    #touch-cluster {
+        grid-template-columns: 66px 76px;
+        grid-template-rows: 38px 76px;
+        gap: 8px;
+    }
+
+    .evade-action-btn.slide-btn {
+        width: 64px;
+        height: 64px;
+    }
+
+    .evade-action-btn.jump-btn {
+        width: 76px;
+        height: 76px;
+    }
+}
